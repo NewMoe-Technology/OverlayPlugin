@@ -289,26 +289,26 @@ namespace RainbowMage.HtmlRenderer
         }
 
         public void SendMouseMove(int x, int y, MouseButtonType button)
+            => SendMouseMove(x, y, (MouseButtonType?)button);
+
+        protected void SendMouseMove(int x, int y, MouseButtonType? button)
         {
             if (this._browser != null && this._browser.IsBrowserInitialized)
             {
                 var host = this._browser.GetBrowserHost();
-                var modifiers = CefEventFlags.None;
-                if (button == MouseButtonType.Left)
-                {
-                    modifiers = CefEventFlags.LeftMouseButton;
-                }
-                else if (button == MouseButtonType.Middle)
-                {
-                    modifiers = CefEventFlags.MiddleMouseButton;
-                }
-                else if (button == MouseButtonType.Right)
-                {
-                    modifiers = CefEventFlags.RightMouseButton;
-                }
-
-                var mouseEvent = new MouseEvent(x, y, modifiers);
+                var mouseEvent = new MouseEvent(x, y, GetMouseButtonFlag(button));
                 host.SendMouseMoveEvent(mouseEvent, false);
+            }
+        }
+
+        private static CefEventFlags GetMouseButtonFlag(MouseButtonType? button)
+        {
+            switch (button)
+            {
+                case MouseButtonType.Left: return CefEventFlags.LeftMouseButton;
+                case MouseButtonType.Middle: return CefEventFlags.MiddleMouseButton;
+                case MouseButtonType.Right: return CefEventFlags.RightMouseButton;
+                default: return CefEventFlags.None;
             }
         }
 
@@ -338,7 +338,8 @@ namespace RainbowMage.HtmlRenderer
                     }
                 }
 
-                var mouseEvent = new MouseEvent(x, y, CefEventFlags.None);
+                var modifiers = isMouseUp ? CefEventFlags.None : GetMouseButtonFlag(button);
+                var mouseEvent = new MouseEvent(x, y, modifiers);
                 host.SendMouseClickEvent(mouseEvent, button, isMouseUp, clickCount);
 
                 lastClickPosX = x;

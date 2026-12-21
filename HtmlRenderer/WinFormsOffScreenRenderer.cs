@@ -73,7 +73,8 @@ namespace RainbowMage.HtmlRenderer
             }
             else
             {
-                SendMouseMove(e.X, e.Y, GetMouseButtonType(e));
+                var button = e.Button == MouseButtons.None ? (MouseButtonType?)null : GetMouseButtonType(e);
+                SendMouseMove(e.X, e.Y, button);
             }
         }
 
