@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using RainbowMage.OverlayPlugin.MemoryProcessors.FFXIVClientStructs;
 
@@ -10,7 +10,7 @@ namespace RainbowMage.OverlayPlugin.MemoryProcessors.Party
         private IntPtr frameworkInstanceAddress = IntPtr.Zero;
         private FFXIVMemory memory;
         private ILogger logger;
-        
+
         public PartyMemory75(TinyIoCContainer container)
         {
             logger = container.Resolve<ILogger>();

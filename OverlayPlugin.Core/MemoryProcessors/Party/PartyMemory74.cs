@@ -13,7 +13,7 @@ namespace RainbowMage.OverlayPlugin.MemoryProcessors.Party
         private IntPtr frameworkInstanceAddress = IntPtr.Zero;
         private FFXIVMemory memory;
         private ILogger logger;
-        
+
         public PartyMemory74(TinyIoCContainer container)
         {
             logger = container.Resolve<ILogger>();
@@ -47,7 +47,7 @@ namespace RainbowMage.OverlayPlugin.MemoryProcessors.Party
                 // Note: Index 0 is InfoProxyPartyMember, Index 20 is InfoProxyCrossRealm.
                 // User pointer 0x1D13A4EAD60 matches InfoProxyPartyMember.
                 var infoProxyPtrAddress = infoModulePtr + 0x1978; // Index 0
-                
+
                 var infoProxy = memory.ReadIntPtr(infoProxyPtrAddress);
                 logger.Log(LogLevel.Debug, "InfoProxyPartyMember Ptr: 0x{0:X}", infoProxy.ToInt64());
 
@@ -56,7 +56,7 @@ namespace RainbowMage.OverlayPlugin.MemoryProcessors.Party
                 // InfoProxyCommonList Structure (Inherited by InfoProxyPartyMember)
                 // EntryCount at 0x10 (from InfoProxyInterface relative to InfoProxy)
                 var entryCount = memory.Read32U(infoProxy + 0x10, 1)[0];
-                
+
                 // CharData array pointer at 0xB0 (from InfoProxyCommonList)
                 var charDataPtr = memory.ReadIntPtr(infoProxy + 0xB0);
 
@@ -82,7 +82,7 @@ namespace RainbowMage.OverlayPlugin.MemoryProcessors.Party
                     // InfoProxyCommonList.CharacterData does not have Level or EntityId publicly exposed in obvious offsets
                     // We will set defaults.
                     byte level = 0;
-                    uint entityId = 0; 
+                    uint entityId = 0;
                     // Note: 0x20 is ExtraFlags (uint), not EntityId.
 
                     if (contentId != 0)
