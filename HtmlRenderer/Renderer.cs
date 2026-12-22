@@ -289,19 +289,19 @@ namespace RainbowMage.HtmlRenderer
         }
 
         public void SendMouseMove(int x, int y, MouseButtonType button)
-            => SendMouseMove(x, y, (MouseButtonType?)button);
+            => SendMouseMove(x, y, GetMouseButtonFlag(button));
 
-        protected void SendMouseMove(int x, int y, MouseButtonType? button)
+        public void SendMouseMove(int x, int y, CefEventFlags modifiers)
         {
             if (this._browser != null && this._browser.IsBrowserInitialized)
             {
                 var host = this._browser.GetBrowserHost();
-                var mouseEvent = new MouseEvent(x, y, GetMouseButtonFlag(button));
+                var mouseEvent = new MouseEvent(x, y, modifiers);
                 host.SendMouseMoveEvent(mouseEvent, false);
             }
         }
 
-        private static CefEventFlags GetMouseButtonFlag(MouseButtonType? button)
+        private static CefEventFlags GetMouseButtonFlag(MouseButtonType button)
         {
             switch (button)
             {
@@ -321,6 +321,9 @@ namespace RainbowMage.HtmlRenderer
         }
 
         public void SendMouseUpDown(int x, int y, MouseButtonType button, bool isMouseUp)
+            => SendMouseUpDown(x, y, button, isMouseUp, isMouseUp ? CefEventFlags.None : GetMouseButtonFlag(button));
+
+        public void SendMouseUpDown(int x, int y, MouseButtonType button, bool isMouseUp, CefEventFlags modifiers)
         {
             if (this._browser != null && this._browser.IsBrowserInitialized)
             {
@@ -338,7 +341,6 @@ namespace RainbowMage.HtmlRenderer
                     }
                 }
 
-                var modifiers = isMouseUp ? CefEventFlags.None : GetMouseButtonFlag(button);
                 var mouseEvent = new MouseEvent(x, y, modifiers);
                 host.SendMouseClickEvent(mouseEvent, button, isMouseUp, clickCount);
 

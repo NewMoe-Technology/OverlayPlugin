@@ -42,6 +42,12 @@ namespace RainbowMage.HtmlRenderer
 
         public void OnMouseDown(object sender, MouseEventArgs e)
         {
+            var button = TryGetMouseButtonType(e.Button);
+            if (!button.HasValue)
+            {
+                return;
+            }
+
             if (!Locked && !isDragging)
             {
                 // If we have a draggable region defined, start dragging only if we're inside the region.
@@ -53,7 +59,8 @@ namespace RainbowMage.HtmlRenderer
                 }
             }
 
-            SendMouseUpDown(e.X, e.Y, GetMouseButtonType(e), false);
+            var modifiers = BuildMouseEventFlags(Control.MouseButtons | e.Button, Control.ModifierKeys);
+            SendMouseUpDown(e.X, e.Y, button.Value, false, modifiers);
         }
 
         public void OnMouseMove(object sender, MouseEventArgs e)
@@ -73,8 +80,7 @@ namespace RainbowMage.HtmlRenderer
             }
             else
             {
-                var button = e.Button == MouseButtons.None ? (MouseButtonType?)null : GetMouseButtonType(e);
-                SendMouseMove(e.X, e.Y, button);
+                SendMouseMove(e.X, e.Y, BuildMouseEventFlags(e.Button, Control.ModifierKeys));
             }
         }
 
@@ -85,22 +91,27 @@ namespace RainbowMage.HtmlRenderer
 
         public void OnMouseUp(object sender, MouseEventArgs e)
         {
+            var button = TryGetMouseButtonType(e.Button);
+            if (!button.HasValue)
+            {
+                return;
+            }
+
             isDragging = false;
 
-            SendMouseUpDown(e.X, e.Y, GetMouseButtonType(e), true);
+            var modifiers = BuildMouseEventFlags(Control.MouseButtons & ~e.Button, Control.ModifierKeys);
+            SendMouseUpDown(e.X, e.Y, button.Value, true, modifiers);
         }
 
         public void OnMouseWheel(object sender, MouseEventArgs e)
         {
-            var flags = GetMouseEventFlags(e);
-
             SendMouseWheel(e.X, e.Y, e.Delta, shiftKeyPressed);
         }
 
 
-        private MouseButtonType GetMouseButtonType(MouseEventArgs e)
+        internal static MouseButtonType? TryGetMouseButtonType(MouseButtons button)
         {
-            switch (e.Button)
+            switch (button)
             {
                 case MouseButtons.Left:
                     return MouseButtonType.Left;
@@ -109,36 +120,36 @@ namespace RainbowMage.HtmlRenderer
                 case MouseButtons.Right:
                     return MouseButtonType.Right;
                 default:
-                    return MouseButtonType.Left; // 非対応のボタンは左クリックとして扱う
+                    return null;
             }
         }
 
-        private CefEventFlags GetMouseEventFlags(MouseEventArgs e)
+        internal static CefEventFlags BuildMouseEventFlags(MouseButtons buttons, Keys modifierKeys)
         {
             var flags = CefEventFlags.None;
 
-            if (e.Button == MouseButtons.Left)
+            if ((buttons & MouseButtons.Left) != 0)
             {
                 flags |= CefEventFlags.LeftMouseButton;
             }
-            else if (e.Button == MouseButtons.Middle)
+            if ((buttons & MouseButtons.Middle) != 0)
             {
                 flags |= CefEventFlags.MiddleMouseButton;
             }
-            else if (e.Button == MouseButtons.Right)
+            if ((buttons & MouseButtons.Right) != 0)
             {
                 flags |= CefEventFlags.RightMouseButton;
             }
 
-            if (shiftKeyPressed)
+            if ((modifierKeys & Keys.Shift) != 0)
             {
                 flags |= CefEventFlags.ShiftDown;
             }
-            if (altKeyPressed)
+            if ((modifierKeys & Keys.Alt) != 0)
             {
                 flags |= CefEventFlags.AltDown;
             }
-            if (controlKeyPressed)
+            if ((modifierKeys & Keys.Control) != 0)
             {
                 flags |= CefEventFlags.ControlDown;
             }
